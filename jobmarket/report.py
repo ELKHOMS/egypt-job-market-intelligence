@@ -68,8 +68,12 @@ def build_markdown(jobs: pd.DataFrame, js: pd.DataFrame, title: str = "Egypt tec
         "",
         "## Overview",
         "",
-        f"- Postings: {ov['postings']:,} from {ov['companies']:,} companies, "
-        f"{ov['date_min']:%b %Y} to {ov['date_max']:%b %Y}",
+        f"- Postings: {ov['postings']:,} from {ov['companies']:,} companies"
+        + (
+            f", {ov['date_min']:%b %Y} to {ov['date_max']:%b %Y}"
+            if pd.notna(ov["date_min"]) and pd.notna(ov["date_max"])
+            else " (no posting dates in the data)"
+        ),
         f"- Remote: {_pct(ov['remote_share'])}, hybrid: {_pct(ov['hybrid_share'])}",
         f"- Salary shown in {_pct(ov['salary_disclosed_share'])} of postings"
         + (f"; median {ov['median_salary_egp']:,.0f} EGP/month" if ov["median_salary_egp"] else ""),

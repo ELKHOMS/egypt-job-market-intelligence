@@ -252,6 +252,8 @@ def rising_skills(js: pd.DataFrame, jobs: pd.DataFrame, min_postings: int = 15) 
         rows.append(
             {"skill": skill, "share_before": before, "share_after": after, "change_pts": (after - before) * 100}
         )
+    if not rows:  # too few postings per skill to compare
+        return pd.DataFrame(columns=["skill", "share_before", "share_after", "change_pts"])
     return pd.DataFrame(rows).sort_values("change_pts", ascending=False).reset_index(drop=True)
 
 
@@ -288,6 +290,8 @@ def compare_roles(jobs: pd.DataFrame, js: pd.DataFrame, roles: list[str]) -> pd.
                 "top_skills": ", ".join(top["skill"]),
             }
         )
+    if not rows:
+        return pd.DataFrame(columns=["role", "postings", "share_of_market", "remote_or_hybrid", "median_salary_egp"])
     return pd.DataFrame(rows).sort_values("postings", ascending=False).reset_index(drop=True)
 
 
@@ -330,7 +334,11 @@ def career_advice(
             continue
         s, _ = score_for(role)
         ranked.append({"role": role, "match_score": s, "postings": int((jobs["role_family"] == role).sum())})
-    ranked_df = pd.DataFrame(ranked).sort_values("match_score", ascending=False).reset_index(drop=True)
+    ranked_df = (
+        pd.DataFrame(ranked).sort_values("match_score", ascending=False).reset_index(drop=True)
+        if ranked
+        else pd.DataFrame(columns=["role", "match_score", "postings"])
+    )
 
     have = core[core["have"]] if not core.empty else core
     missing = core[~core["have"]] if not core.empty else core
