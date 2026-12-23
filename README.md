@@ -2,6 +2,8 @@
 
 A data platform for the Egyptian tech and data job market. It turns raw job postings into structured data (role, skills, seniority, salary, location, work mode), stores them in a relational database, and answers the questions a job seeker or recruiter asks: **which skills are in demand, for which roles, where, at what salary, and what should I learn next?**
 
+**Live demo:** https://elkhoms-egypt-jobs.streamlit.app (starts on the synthetic sample; import real postings in the Data tab, see [Adding real data](#adding-real-data))
+
 It has three entry points on one shared core: a **Streamlit dashboard**, a **FastAPI REST API**, and a **CLI**.
 
 ![tests](https://github.com/ELKHOMS/egypt-job-market-intelligence/actions/workflows/tests.yml/badge.svg)
