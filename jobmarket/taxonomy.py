@@ -1,0 +1,278 @@
+"""Reference lists: skills, role families, Egyptian locations, work modes.
+
+Skills are matched in job text by their canonical name or any alias, as
+whole words (so "R" does not match every "r", and "Java" does not match
+"JavaScript"). Keep aliases specific; a bad alias creates fake demand.
+"""
+
+from __future__ import annotations
+
+SKILLS: dict[str, dict] = {
+    # programming
+    "Python": {"category": "Programming", "aliases": ["python3", "py"]},
+    "R": {"category": "Programming", "aliases": ["r programming", "rstudio", "r language"]},
+    "SQL": {"category": "Databases", "aliases": ["t-sql", "tsql", "pl/sql", "plsql", "sql queries"]},
+    "Java": {"category": "Programming", "aliases": []},
+    "JavaScript": {"category": "Programming", "aliases": ["js", "es6"]},
+    "TypeScript": {"category": "Programming", "aliases": ["ts"]},
+    "C#": {"category": "Programming", "aliases": ["c sharp", "csharp"]},
+    "C++": {"category": "Programming", "aliases": ["cpp"]},
+    "Go": {"category": "Programming", "aliases": ["golang"]},
+    "PHP": {"category": "Programming", "aliases": []},
+    "Kotlin": {"category": "Programming", "aliases": []},
+    "Swift": {"category": "Programming", "aliases": []},
+    "Dart": {"category": "Programming", "aliases": []},
+    "Scala": {"category": "Programming", "aliases": []},
+    # data & analytics
+    "Excel": {
+        "category": "Analytics tools",
+        "aliases": ["ms excel", "microsoft excel", "advanced excel", "excel vba", "pivot tables"],
+    },
+    "Power BI": {"category": "BI & visualization", "aliases": ["powerbi", "power-bi", "dax", "power query"]},
+    "Tableau": {"category": "BI & visualization", "aliases": []},
+    "Looker": {"category": "BI & visualization", "aliases": ["looker studio", "google data studio"]},
+    "Data Visualization": {
+        "category": "BI & visualization",
+        "aliases": ["data visualisation", "dashboards", "dashboarding"],
+    },
+    "Statistics": {
+        "category": "Analytics skills",
+        "aliases": ["statistical analysis", "hypothesis testing", "a/b testing", "ab testing"],
+    },
+    "Data Cleaning": {
+        "category": "Analytics skills",
+        "aliases": ["data wrangling", "data preparation", "data quality"],
+    },
+    "ETL": {"category": "Data engineering", "aliases": ["elt", "data pipelines", "data pipeline"]},
+    "Data Warehousing": {
+        "category": "Data engineering",
+        "aliases": ["data warehouse", "dwh", "dimensional modeling", "star schema"],
+    },
+    "Pandas": {"category": "Python libraries", "aliases": []},
+    "NumPy": {"category": "Python libraries", "aliases": ["numpy"]},
+    "Scikit-learn": {"category": "Python libraries", "aliases": ["sklearn", "scikit learn"]},
+    "TensorFlow": {"category": "ML frameworks", "aliases": ["keras"]},
+    "PyTorch": {"category": "ML frameworks", "aliases": ["torch"]},
+    "Machine Learning": {"category": "AI & ML", "aliases": ["ml", "predictive modeling", "predictive modelling"]},
+    "Deep Learning": {"category": "AI & ML", "aliases": ["neural networks", "dl"]},
+    "NLP": {"category": "AI & ML", "aliases": ["natural language processing"]},
+    "Computer Vision": {"category": "AI & ML", "aliases": ["opencv", "image processing"]},
+    "LLMs": {
+        "category": "AI & ML",
+        "aliases": ["llm", "large language models", "generative ai", "genai", "rag", "langchain", "prompt engineering"],
+    },
+    "MLOps": {"category": "AI & ML", "aliases": ["mlflow", "model deployment"]},
+    "Spark": {"category": "Data engineering", "aliases": ["pyspark", "apache spark", "databricks"]},
+    "Airflow": {"category": "Data engineering", "aliases": ["apache airflow"]},
+    "Kafka": {"category": "Data engineering", "aliases": ["apache kafka"]},
+    "dbt": {"category": "Data engineering", "aliases": []},
+    "Hadoop": {"category": "Data engineering", "aliases": ["hdfs", "hive"]},
+    "SSIS": {"category": "Data engineering", "aliases": ["sql server integration services"]},
+    # databases
+    "PostgreSQL": {"category": "Databases", "aliases": ["postgres"]},
+    "MySQL": {"category": "Databases", "aliases": []},
+    "SQL Server": {"category": "Databases", "aliases": ["mssql", "ms sql", "microsoft sql server"]},
+    "Oracle": {"category": "Databases", "aliases": ["oracle db"]},
+    "MongoDB": {"category": "Databases", "aliases": ["mongo"]},
+    "Redis": {"category": "Databases", "aliases": []},
+    # cloud & devops
+    "AWS": {"category": "Cloud & DevOps", "aliases": ["amazon web services", "s3", "ec2", "redshift"]},
+    "Azure": {"category": "Cloud & DevOps", "aliases": ["microsoft azure", "azure data factory", "synapse"]},
+    "GCP": {"category": "Cloud & DevOps", "aliases": ["google cloud", "bigquery"]},
+    "Docker": {"category": "Cloud & DevOps", "aliases": ["containers"]},
+    "Kubernetes": {"category": "Cloud & DevOps", "aliases": ["k8s"]},
+    "Linux": {"category": "Cloud & DevOps", "aliases": ["unix", "bash"]},
+    "CI/CD": {"category": "Cloud & DevOps", "aliases": ["ci cd", "jenkins", "github actions", "gitlab ci"]},
+    "Git": {"category": "Cloud & DevOps", "aliases": ["github", "gitlab", "version control"]},
+    # web & mobile
+    "React": {"category": "Web & mobile", "aliases": ["react.js", "reactjs"]},
+    "Angular": {"category": "Web & mobile", "aliases": ["angularjs"]},
+    "Vue": {"category": "Web & mobile", "aliases": ["vue.js", "vuejs"]},
+    "Node.js": {"category": "Web & mobile", "aliases": ["nodejs", "node", "express.js", "nestjs"]},
+    "Django": {"category": "Web & mobile", "aliases": []},
+    "Flask": {"category": "Web & mobile", "aliases": []},
+    "FastAPI": {"category": "Web & mobile", "aliases": []},
+    ".NET": {"category": "Web & mobile", "aliases": ["dotnet", "asp.net", ".net core"]},
+    "Spring Boot": {"category": "Web & mobile", "aliases": ["spring"]},
+    "Laravel": {"category": "Web & mobile", "aliases": []},
+    "Flutter": {"category": "Web & mobile", "aliases": []},
+    "REST APIs": {"category": "Web & mobile", "aliases": ["rest api", "restful", "apis", "api development"]},
+    "Microservices": {"category": "Web & mobile", "aliases": []},
+    "HTML/CSS": {"category": "Web & mobile", "aliases": ["html", "css", "html5", "css3"]},
+    # practices & soft
+    "Agile": {"category": "Practices", "aliases": ["scrum", "kanban", "jira"]},
+    "Testing": {"category": "Practices", "aliases": ["unit testing", "test automation", "pytest", "selenium", "tdd"]},
+    "System Design": {
+        "category": "Practices",
+        "aliases": ["software architecture", "design patterns", "oop", "object oriented"],
+    },
+    "Communication": {
+        "category": "Soft skills",
+        "aliases": ["communication skills", "presentation skills", "storytelling"],
+    },
+    "Problem Solving": {"category": "Soft skills", "aliases": ["analytical thinking", "critical thinking"]},
+    "English": {"category": "Languages", "aliases": ["fluent english", "english proficiency"]},
+    "Business Analysis": {
+        "category": "Analytics skills",
+        "aliases": ["requirements gathering", "business requirements", "kpis", "kpi"],
+    },
+    "SAP": {"category": "Enterprise systems", "aliases": ["sap bo", "sap hana"]},
+}
+
+# Ordered: the first family whose pattern matches wins, so specific titles come first.
+ROLE_FAMILIES: list[tuple[str, list[str]]] = [
+    (
+        "AI Engineer",
+        [
+            r"\bai engineer",
+            r"\bml engineer",
+            r"machine learning engineer",
+            r"\bmlops",
+            r"\bllm",
+            r"generative ai",
+            r"\bnlp engineer",
+            r"computer vision engineer",
+            r"deep learning engineer",
+            r"ai developer",
+        ],
+    ),
+    (
+        "Data Scientist",
+        [r"data scien", r"\bml scientist", r"machine learning scientist", r"research scientist", r"applied scientist"],
+    ),
+    (
+        "Data Engineer",
+        [r"data engineer", r"\betl\b", r"big data", r"data platform", r"analytics engineer", r"dwh developer"],
+    ),
+    ("Data Analyst", [r"data analys", r"analytics analyst", r"reporting analyst", r"insights analyst"]),
+    (
+        "BI Developer",
+        [r"\bbi\b", r"business intelligence", r"power bi", r"tableau", r"reporting developer", r"dashboard"],
+    ),
+    ("Business Analyst", [r"business analyst", r"\bbusiness analysis"]),
+    (
+        "Data Analyst",
+        [r"marketing analyst", r"financial analyst", r"sales analyst", r"product analyst", r"\banalyst\b"],
+    ),
+    ("DevOps Engineer", [r"devops", r"\bsre\b", r"site reliability", r"cloud engineer", r"platform engineer"]),
+    ("Mobile Developer", [r"\bandroid", r"\bios\b", r"flutter", r"mobile (developer|engineer)", r"react native"]),
+    (
+        "Frontend Developer",
+        [r"front[- ]?end", r"\breact developer", r"angular developer", r"ui developer", r"vue developer"],
+    ),
+    (
+        "Backend Developer",
+        [
+            r"back[- ]?end",
+            r"\.net developer",
+            r"java developer",
+            r"php developer",
+            r"python developer",
+            r"node(\.js)? developer",
+            r"laravel",
+            r"django developer",
+            r"golang developer",
+        ],
+    ),
+    ("Full-Stack Developer", [r"full[- ]?stack"]),
+    ("QA Engineer", [r"\bqa\b", r"quality assurance", r"test(ing)? engineer", r"test automation", r"tester", r"sdet"]),
+    (
+        "Software Engineer",
+        [r"software (engineer|developer)", r"\bsoftware dev", r"\bdeveloper\b", r"programmer", r"\bswe\b"],
+    ),
+]
+OTHER_ROLE = "Other"
+
+# City / area -> governorate. Lower-case keys, Arabic names included.
+LOCATIONS: dict[str, str] = {
+    "cairo": "Cairo",
+    "new cairo": "Cairo",
+    "nasr city": "Cairo",
+    "maadi": "Cairo",
+    "heliopolis": "Cairo",
+    "fifth settlement": "Cairo",
+    "5th settlement": "Cairo",
+    "downtown cairo": "Cairo",
+    "new capital": "Cairo",
+    "new administrative capital": "Cairo",
+    "mokattam": "Cairo",
+    "shorouk": "Cairo",
+    "madinaty": "Cairo",
+    "القاهرة": "Cairo",
+    "مدينة نصر": "Cairo",
+    "التجمع الخامس": "Cairo",
+    "المعادي": "Cairo",
+    "giza": "Giza",
+    "6th of october": "Giza",
+    "6 october": "Giza",
+    "october": "Giza",
+    "sheikh zayed": "Giza",
+    "smart village": "Giza",
+    "dokki": "Giza",
+    "mohandessin": "Giza",
+    "الجيزة": "Giza",
+    "اكتوبر": "Giza",
+    "الشيخ زايد": "Giza",
+    "alexandria": "Alexandria",
+    "alex": "Alexandria",
+    "الإسكندرية": "Alexandria",
+    "الاسكندرية": "Alexandria",
+    "mansoura": "Dakahlia",
+    "dakahlia": "Dakahlia",
+    "المنصورة": "Dakahlia",
+    "tanta": "Gharbia",
+    "gharbia": "Gharbia",
+    "طنطا": "Gharbia",
+    "zagazig": "Sharqia",
+    "sharqia": "Sharqia",
+    "10th of ramadan": "Sharqia",
+    "assiut": "Assiut",
+    "asyut": "Assiut",
+    "أسيوط": "Assiut",
+    "sohag": "Sohag",
+    "minya": "Minya",
+    "luxor": "Luxor",
+    "aswan": "Aswan",
+    "port said": "Port Said",
+    "suez": "Suez",
+    "ismailia": "Ismailia",
+    "damietta": "Damietta",
+    "beni suef": "Beni Suef",
+    "fayoum": "Fayoum",
+    "qalyubia": "Qalyubia",
+    "banha": "Qalyubia",
+    "menoufia": "Menoufia",
+    "hurghada": "Red Sea",
+    "red sea": "Red Sea",
+    "sharm el sheikh": "South Sinai",
+    "kafr el sheikh": "Kafr El Sheikh",
+    "beheira": "Beheira",
+    "damanhour": "Beheira",
+    "matrouh": "Matrouh",
+    "qena": "Qena",
+}
+
+WORK_MODES = {
+    "Remote": [r"\bremote\b", r"work from home", r"\bwfh\b", r"عن بعد", r"anywhere"],
+    "Hybrid": [r"\bhybrid\b", r"\bflexible\b.*\boffice\b", r"هجين"],
+    "On-site": [r"\bon[- ]?site\b", r"\bin[- ]?office\b", r"from office", r"\bonsite\b"],
+}
+
+EXPERIENCE_LEVELS = [  # (name, min years inclusive, max years inclusive)
+    ("Internship / Entry", 0, 0),
+    ("Junior", 1, 2),
+    ("Mid", 3, 4),
+    ("Senior", 5, 7),
+    ("Lead / Manager", 8, 99),
+]
+
+COMPARE_ROLES = [
+    "Data Analyst",
+    "Data Scientist",
+    "Data Engineer",
+    "AI Engineer",
+    "BI Developer",
+    "Software Engineer",
+    "Backend Developer",
+    "Frontend Developer",
+]
