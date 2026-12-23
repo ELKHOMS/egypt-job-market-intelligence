@@ -23,7 +23,7 @@ px.defaults.color_discrete_sequence = [BLUE, ORANGE, GREEN, PURPLE, RED, "#0ea5e
 st.set_page_config(page_title="Egypt Job Market Intelligence", page_icon="🇪🇬", layout="wide")
 st.markdown(
     """<style>
-.block-container{padding-top:1.4rem}
+.block-container{padding-top:4.5rem}
 .kpi{background:linear-gradient(135deg,#eff6ff,#f8fafc);border:1px solid #dbeafe;border-radius:14px;padding:12px 16px}
 .kpi .v{font-size:1.45rem;font-weight:700;color:#1d4ed8;line-height:1.2}.kpi .l{font-size:.82rem;color:#475569}
 .sample{background:#fff7ed;border:1px solid #fed7aa;color:#9a3412;border-radius:10px;padding:8px 14px;margin-bottom:10px}
