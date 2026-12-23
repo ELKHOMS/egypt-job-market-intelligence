@@ -75,6 +75,10 @@ with st.sidebar:
         dmin, dmax = all_jobs["posted_date"].min().date(), all_jobs["posted_date"].max().date()
         dates = st.date_input("Posted between", (dmin, dmax), min_value=dmin, max_value=dmax)
         d_from, d_to = dates if isinstance(dates, tuple) and len(dates) == 2 else (dmin, dmax)
+        if (d_from, d_to) == (dmin, dmax):  # full range: don't filter, so postings without a date stay in
+            d_from = d_to = None
+        elif all_jobs["posted_date"].isna().any():
+            st.caption("Postings without a date are left out while a date range is set.")
     else:
         d_from = d_to = None
 
@@ -448,8 +452,9 @@ with tabs[7]:
     st.subheader("Add real job postings")
     st.markdown(
         "Collect postings you are allowed to use (for example ones you copy by hand from job boards, or a public "
-        "dataset) into a CSV or Excel file with at least a **title** column. Optional columns: company, location, "
-        "description, posted_date, salary, experience, work_mode, employment_type, url, id. "
+        "dataset such as the Wuzzuf jobs export on Kaggle) into a CSV or Excel file with at least a **title** column. "
+        "Optional columns: company, location or city, description, skills, posted_date, salary, experience, "
+        "work_mode, employment_type, url, id. "
         "Skills, role, seniority, salary and location are extracted automatically."
     )
     template = pd.DataFrame(

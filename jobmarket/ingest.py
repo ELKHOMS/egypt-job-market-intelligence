@@ -4,7 +4,9 @@ Three ways in, each tagged with its ``source`` so real and sample data are
 never mixed up:
 
 * ``import_frame`` / ``import_file`` - a CSV or Excel file the user collected
-  (e.g. postings copied by hand). Column names are matched flexibly.
+  (e.g. postings copied by hand, or a published dataset such as the Wuzzuf
+  jobs export on Kaggle). Column names are matched flexibly, and a separate
+  skills column is read together with the description.
 * ``fetch_remotive`` - the public Remotive API (remote jobs; used within its
   terms: occasional requests, attribution kept in the ``url`` field).
 * the synthetic sample created by ``scripts/make_sample_data.py``.
@@ -46,7 +48,8 @@ COLUMN_ALIASES = {
     "description": ["description", "job_description", "details", "requirements", "summary"],
     "posted_date": ["posted_date", "date", "posted", "publication_date", "date_posted", "created_at"],
     "salary": ["salary", "salary_range", "compensation", "pay"],
-    "experience": ["experience", "years_of_experience", "experience_needed", "exp"],
+    "experience": ["experience", "years_of_experience", "experience_needed", "exp", "yearsexp", "years_exp"],
+    "skills": ["skills", "required_skills", "key_skills", "tags"],
     "work_mode": ["work_mode", "workplace", "remote", "job_type_location", "workplace_type"],
     "employment_type": ["employment_type", "job_type", "type", "contract"],
     "url": ["url", "link", "job_url", "apply_url"],
@@ -121,6 +124,9 @@ def enrich(record: dict) -> dict:
     """Standard fields for one posting, derived from its raw text."""
     title = _clean(record.get("title")) or ""
     desc = _clean(record.get("description")) or ""
+    listed = _clean(record.get("skills"))
+    if listed:  # a separate skills column (e.g. the Wuzzuf export) counts as part of the posting's text
+        desc = f"{desc}\nSkills: {listed}".strip()
     exp_text = " ".join(filter(None, [_clean(record.get("experience")), desc]))
     exp_min, exp_max = parse_experience(exp_text)
     salary = parse_salary(_clean(record.get("salary")) or "") if _clean(record.get("salary")) else parse_salary(desc)

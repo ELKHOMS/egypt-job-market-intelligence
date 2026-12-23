@@ -3,7 +3,7 @@ import pytest
 from sqlalchemy import select
 
 from jobmarket import analytics as A
-from jobmarket.db import Skill, session_scope
+from jobmarket.db import Job, JobSkill, Skill, session_scope
 from jobmarket.ingest import ImportError_, import_frame, import_records, map_columns, read_table, remotive_to_records
 
 
@@ -161,3 +161,31 @@ def test_compare_roles_columns(loaded):
     comp = A.compare_roles(jobs, js, ["Data Analyst", "Data Engineer"])
     assert list(comp["role"]) == ["Data Analyst", "Data Engineer"]
     assert comp["share_of_market"].sum() < 1
+
+
+def test_import_wuzzuf_style_columns(store):
+    """Files shaped like the Wuzzuf export (Title, Company, City, Country, Type, Level, YearsExp, Skills)."""
+    df = pd.DataFrame(
+        {
+            "Title": ["Data Analyst", "Backend Developer"],
+            "Company": ["Acme Egypt", "Nile Soft"],
+            "City": ["Cairo", "Giza"],
+            "Country": ["Egypt", "Egypt"],
+            "Type": ["Full Time", "Full Time"],
+            "Level": ["Entry Level", "Experienced"],
+            "YearsExp": ["1-3 Yrs of Exp", "3-5 Yrs of Exp"],
+            "Skills": ["SQL - Excel - Power BI - Python", "Python - Django - PostgreSQL - Docker"],
+        }
+    )
+    with session_scope(store.Session) as s:
+        assert import_frame(s, df).added == 2
+    with store.Session() as s:
+        jobs = {j.title: j for j in s.scalars(select(Job))}
+        skills = {
+            title: set(s.scalars(select(Skill.name).join(JobSkill).where(JobSkill.job_id == job.id)))
+            for title, job in jobs.items()
+        }
+        assert jobs["Data Analyst"].experience_min == 1 and jobs["Backend Developer"].experience_min == 3
+        assert jobs["Data Analyst"].governorate == "Cairo"
+    assert {"SQL", "Excel", "Power BI", "Python"} <= skills["Data Analyst"]
+    assert {"Python", "Docker", "PostgreSQL", "Django"} <= skills["Backend Developer"]
