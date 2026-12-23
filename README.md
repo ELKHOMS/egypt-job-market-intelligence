@@ -150,6 +150,10 @@ All filters work on every stats endpoint. Interactive docs are at `/docs`.
 3. Import it in the dashboard, with `python -m jobmarket import file.csv`, or `POST /import`.
 4. Untick **Sample (synthetic)** in the sidebar.
 
+### A real Egyptian dataset: WUZZUF Job Posts (2014-2016)
+
+WUZZUF published a sample of about 21,850 job posts from 2014-2016 on Kaggle ([WUZZUF Job Posts (2014-2016)](https://www.kaggle.com/datasets/WUZZUF/wuzzuf-job-posts), license **CC BY-NC-SA 4.0**: non-commercial use, credit WUZZUF, share changes under the same license). Download `Wuzzuf_Job_Posts_Sample.csv` from that page and import it as it is: the importer reads its separate salary columns (`salary_minimum`, `salary_maximum`, `currency`, `payment_period`), `post_date`, `experience_years`, `job_requirements` and fixes common city misspellings. The file is not included in this repository. The postings are about ten years old, so treat salary levels as history, not today's market.
+
 Do not scrape sites whose terms forbid it. The Remotive importer uses Remotive's public API, which they ask to be called only a few times a day, and keeps the link back to each job.
 
 ## Testing

@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -45,16 +46,29 @@ COLUMN_ALIASES = {
     "title": ["title", "job_title", "job title", "position", "role", "job"],
     "company": ["company", "company_name", "employer", "organization", "organisation"],
     "location": ["location", "city", "job_location", "area", "governorate"],
-    "description": ["description", "job_description", "details", "requirements", "summary"],
-    "posted_date": ["posted_date", "date", "posted", "publication_date", "date_posted", "created_at"],
+    "description": ["description", "job_description", "details", "summary"],
+    "requirements": ["requirements", "job_requirements"],
+    "posted_date": ["posted_date", "date", "posted", "publication_date", "date_posted", "created_at", "post_date"],
     "salary": ["salary", "salary_range", "compensation", "pay"],
-    "experience": ["experience", "years_of_experience", "experience_needed", "exp", "yearsexp", "years_exp"],
+    "salary_min": ["salary_min", "salary_minimum", "min_salary"],
+    "salary_max": ["salary_max", "salary_maximum", "max_salary"],
+    "currency": ["currency", "salary_currency"],
+    "salary_period": ["payment_period", "salary_period", "pay_period"],
+    "experience": [
+        "experience",
+        "years_of_experience",
+        "experience_needed",
+        "exp",
+        "yearsexp",
+        "years_exp",
+        "experience_years",
+    ],
     "skills": ["skills", "required_skills", "key_skills", "tags"],
     "work_mode": ["work_mode", "workplace", "remote", "job_type_location", "workplace_type"],
     "employment_type": ["employment_type", "job_type", "type", "contract"],
     "url": ["url", "link", "job_url", "apply_url"],
     "external_id": ["id", "job_id", "external_id"],
-    "industry": ["industry", "sector"],
+    "industry": ["industry", "sector", "job_industry1", "job_industry"],
 }
 REQUIRED = ["title"]
 
@@ -117,19 +131,54 @@ def _clean(value) -> str | None:
     if value is None or (isinstance(value, float) and pd.isna(value)):
         return None
     text = str(value).strip()
-    return text or None
+    return text if text and text.lower() not in _PLACEHOLDERS else None
+
+
+_PLACEHOLDERS = {"select", "n/a", "na", "none", "-", "null"}
+
+
+def _amount(value) -> float | None:
+    try:
+        x = float(str(value).replace(",", ""))
+    except (TypeError, ValueError):
+        return None
+    return x if x > 0 else None  # 0 means "not stated" in exports like WUZZUF's
+
+
+def _salary_text(record: dict) -> str | None:
+    """A salary string from one 'salary' column, or from separate min/max/currency/period columns."""
+    if _clean(record.get("salary")):
+        return _clean(record.get("salary"))
+    lo, hi = _amount(record.get("salary_min")), _amount(record.get("salary_max"))
+    if lo is None and hi is None:
+        return None
+    rng = f"{lo:g} - {hi:g}" if lo is not None and hi is not None and hi != lo else f"{lo or hi:g}"
+    cur = _clean(record.get("currency")) or ""
+    per = _clean(record.get("salary_period"))
+    return f"{rng} {cur}".strip() + (f" per {per}" if per else "")
+
+
+def _experience_text(value) -> str | None:
+    text = _clean(value)
+    if text and re.fullmatch(r"[\d\s.+\-]+|\d+\s*to\s*\d+", text):  # a bare "1-3" or "5+" from a years column
+        text += " years"
+    return text
 
 
 def enrich(record: dict) -> dict:
     """Standard fields for one posting, derived from its raw text."""
     title = _clean(record.get("title")) or ""
     desc = _clean(record.get("description")) or ""
+    reqs = _clean(record.get("requirements"))
+    if reqs:
+        desc = f"{desc}\nRequirements: {reqs}".strip()
     listed = _clean(record.get("skills"))
     if listed:  # a separate skills column (e.g. the Wuzzuf export) counts as part of the posting's text
         desc = f"{desc}\nSkills: {listed}".strip()
-    exp_text = " ".join(filter(None, [_clean(record.get("experience")), desc]))
+    exp_text = " ".join(filter(None, [_experience_text(record.get("experience")), desc]))
     exp_min, exp_max = parse_experience(exp_text)
-    salary = parse_salary(_clean(record.get("salary")) or "") if _clean(record.get("salary")) else parse_salary(desc)
+    sal_text = _salary_text(record)
+    salary = parse_salary(sal_text) if sal_text else parse_salary(desc)
     city, gov = normalize_location(_clean(record.get("location")))
     monthly = salary.monthly_mid()
     posted = (
@@ -202,12 +251,22 @@ class _Cache:
         return self.companies[name]
 
 
+def _flush_skills(session: Session, cache: "_Cache", pending: list) -> None:
+    """Write a batch of new jobs, then their skill links (one flush per batch, not per job)."""
+    if not pending:
+        return
+    session.flush()
+    session.add_all(JobSkill(job_id=job.id, skill_id=cache.skill(name).id) for job, names in pending for name in names)
+    pending.clear()
+
+
 def import_records(
     session: Session, records: list[dict], source: str, label: str, is_sample: bool = False
 ) -> ImportResult:
     cache = _Cache(session)
     existing = set(session.scalars(select(Job.external_id).where(Job.source == source)))
     added = dup = invalid = 0
+    pending: list[tuple[Job, list[str]]] = []
     for rec in records:
         if not _clean(rec.get("title")):
             invalid += 1
@@ -227,10 +286,11 @@ def import_records(
             **e,
         )
         session.add(job)
-        session.flush()
-        for s in skills:
-            session.add(JobSkill(job_id=job.id, skill_id=cache.skill(s).id))
+        pending.append((job, skills))
         added += 1
+        if len(pending) >= 1000:
+            _flush_skills(session, cache, pending)
+    _flush_skills(session, cache, pending)
     session.add(
         ImportLog(source=source, label=label[:250], rows_in=len(records), rows_added=added, rows_skipped=dup + invalid)
     )

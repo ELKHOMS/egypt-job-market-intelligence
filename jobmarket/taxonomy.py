@@ -186,6 +186,8 @@ OTHER_ROLE = "Other"
 # City / area -> governorate. Lower-case keys, Arabic names included.
 LOCATIONS: dict[str, str] = {
     "cairo": "Cairo",
+    "ciro": "Cairo",  # common misspellings in hand-typed job posts
+    "caior": "Cairo",
     "new cairo": "Cairo",
     "nasr city": "Cairo",
     "maadi": "Cairo",
@@ -215,6 +217,8 @@ LOCATIONS: dict[str, str] = {
     "الشيخ زايد": "Giza",
     "alexandria": "Alexandria",
     "alex": "Alexandria",
+    "alexnadria": "Alexandria",
+    "alexandira": "Alexandria",
     "الإسكندرية": "Alexandria",
     "الاسكندرية": "Alexandria",
     "mansoura": "Dakahlia",

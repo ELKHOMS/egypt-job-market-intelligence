@@ -189,3 +189,37 @@ def test_import_wuzzuf_style_columns(store):
         assert jobs["Data Analyst"].governorate == "Cairo"
     assert {"SQL", "Excel", "Power BI", "Python"} <= skills["Data Analyst"]
     assert {"Python", "Docker", "PostgreSQL", "Django"} <= skills["Backend Developer"]
+
+
+def test_import_wuzzuf_job_posts_export_columns(store):
+    """The official WUZZUF Job Posts (2014-2016) export: separate salary columns, 'Select' placeholders, bare years."""
+    df = pd.DataFrame(
+        {
+            "id": ["a1", "b2", "c3"],
+            "city": ["Ciro", "Alexnadria", "6 th of October city"],
+            "job_title": ["Junior Data Analyst", "Senior PHP Developer", "Electrician"],
+            "job_category1": ["IT/Software Development", "IT/Software Development", "Engineering"],
+            "job_industry1": ["Computer Software", "Select", "Manufacturing"],
+            "salary_minimum": [3000, 6000, 0],
+            "salary_maximum": [4000, 8000, 0],
+            "career_level": ["Entry Level", "Experienced (Non-Manager)", "Experienced (Non-Manager)"],
+            "experience_years": ["1-3", "5+", "2"],
+            "post_date": ["2015-03-01 10:00:00", "2016-01-20 09:30:00", "2014-07-07 12:00:00"],
+            "job_description": ["Analyse sales data.", "Build web apps.", "Maintain machines."],
+            "job_requirements": ["SQL, Excel and Power BI", "PHP, Laravel, MySQL", "Electrical diploma"],
+            "payment_period": ["Per Month", "Per Month", "Per Month"],
+            "currency": ["Egyptian Pound", "Egyptian Pound", "Egyptian Pound"],
+        }
+    )
+    with session_scope(store.Session) as s:
+        assert import_frame(s, df).added == 3
+    with store.Session() as s:
+        jobs = {j.title: j for j in s.scalars(select(Job))}
+        analyst, php, elec = jobs["Junior Data Analyst"], jobs["Senior PHP Developer"], jobs["Electrician"]
+        assert (analyst.salary_monthly_egp, php.salary_monthly_egp, elec.salary_monthly_egp) == (3500, 7000, None)
+        assert (analyst.governorate, php.governorate, elec.governorate) == ("Cairo", "Alexandria", "Giza")
+        assert (analyst.experience_min, analyst.experience_max, php.experience_min) == (1, 3, 5)
+        assert str(analyst.posted_date) == "2015-03-01"
+        assert php.company is None
+        a_skills = set(s.scalars(select(Skill.name).join(JobSkill).where(JobSkill.job_id == analyst.id)))
+    assert {"SQL", "Excel", "Power BI"} <= a_skills
